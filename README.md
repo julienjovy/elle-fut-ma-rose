@@ -14,6 +14,7 @@ elle-fut-ma-rose/
 ├── js/content.js           Textes des dix scènes
 ├── js/app.js               Narration, interactions, poème
 ├── fonts/                  Polices hébergées localement
+├── audio/her.m4a           Chanson en boucle
 ├── favicon.svg
 ├── .nojekyll               Évite le traitement Jekyll sur GitHub Pages
 └── .github/workflows/pages.yml
@@ -83,6 +84,7 @@ La première publication peut prendre une ou deux minutes.
 - Après la dixième scène, le poème se lit au défilement naturel.
 - En fin de lecture, *Relire* permet de recommencer.
 - Si le système demande moins d’animations (`prefers-reduced-motion`), le texte s’affiche sans apparition progressive.
+- La chanson `audio/her.m4a` tourne en boucle pendant la navigation. Les navigateurs bloquent le son automatique : elle démarre à la première interaction. Un bouton discret en haut à droite permet de la couper.
 
 ## Licence des polices
 

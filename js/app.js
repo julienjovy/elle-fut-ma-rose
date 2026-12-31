@@ -11,6 +11,8 @@
   var restartBtn = document.getElementById("restartBtn");
   var progressEl = document.querySelector(".progress");
   var progressBar = document.querySelector(".progress__bar");
+  var themeSong = document.getElementById("themeSong");
+  var soundToggle = document.getElementById("soundToggle");
 
   var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var state = {
@@ -37,6 +39,12 @@
   var wheelLockUntil = 0;
   var stanzaObserver = null;
   var poemEndHandler = null;
+  var sound = {
+    muted: false,
+    started: false,
+    targetVolume: 0.34,
+    fadeTimer: null,
+  };
 
   function setProgress(step) {
     var value = Math.max(1, Math.min(10, step));
@@ -343,8 +351,90 @@
     }
   }
 
+  function setSoundButton() {
+    if (!soundToggle) return;
+    soundToggle.setAttribute("aria-pressed", sound.muted ? "true" : "false");
+    soundToggle.setAttribute(
+      "aria-label",
+      sound.muted ? "Remettre la musique" : "Couper la musique"
+    );
+  }
+
+  function clearFade() {
+    if (sound.fadeTimer) {
+      window.clearInterval(sound.fadeTimer);
+      sound.fadeTimer = null;
+    }
+  }
+
+  function fadeVolume(to, done) {
+    if (!themeSong) return;
+    clearFade();
+    var from = themeSong.volume;
+    var steps = reduceMotion ? 1 : 16;
+    var step = 0;
+    sound.fadeTimer = window.setInterval(function () {
+      step += 1;
+      var next = from + (to - from) * (step / steps);
+      themeSong.volume = Math.max(0, Math.min(1, next));
+      if (step >= steps) {
+        clearFade();
+        themeSong.volume = to;
+        if (done) done();
+      }
+    }, 40);
+  }
+
+  function startSong() {
+    if (!themeSong || sound.muted) return;
+    if (sound.started && !themeSong.paused && themeSong.volume >= sound.targetVolume - 0.01) {
+      return;
+    }
+    themeSong.loop = true;
+    var playAttempt = themeSong.play();
+    if (playAttempt && playAttempt.then) {
+      playAttempt
+        .then(function () {
+          sound.started = true;
+          fadeVolume(sound.targetVolume);
+        })
+        .catch(function () {
+          sound.started = false;
+        });
+    } else {
+      sound.started = true;
+      fadeVolume(sound.targetVolume);
+    }
+  }
+
+  function pauseSong() {
+    if (!themeSong) return;
+    fadeVolume(0, function () {
+      themeSong.pause();
+    });
+  }
+
+  function toggleSound(event) {
+    if (event) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+    sound.muted = !sound.muted;
+    setSoundButton();
+    if (sound.muted) {
+      pauseSong();
+    } else {
+      startSong();
+    }
+  }
+
+  function onFirstGesture() {
+    startSong();
+  }
+
   function onKeyDown(event) {
     if (event.key === "Tab") return;
+    onFirstGesture();
     var key = event.key;
     if (key !== "Enter" && key !== " " && key !== "ArrowDown" && key !== "PageDown") {
       return;
@@ -355,6 +445,7 @@
   }
 
   function onWheel(event) {
+    onFirstGesture();
     if (state.phase !== "narrative") return;
     if (event.deltaY <= 8) return;
 
@@ -408,6 +499,11 @@
     }
   }
 
+  function onPointerUpSound(event) {
+    if (event.target.closest && event.target.closest("#soundToggle")) return;
+    onFirstGesture();
+  }
+
   function onClick(event) {
     if (Date.now() - lastPointerAdvanceAt < 500) {
       event.preventDefault();
@@ -426,12 +522,31 @@
     restart();
   });
 
+  if (soundToggle) {
+    soundToggle.addEventListener("click", toggleSound);
+    setSoundButton();
+  }
+
+  if (themeSong) {
+    themeSong.volume = 0;
+    themeSong.loop = true;
+  }
+
   window.addEventListener("keydown", onKeyDown);
   window.addEventListener("wheel", onWheel, { passive: true });
   window.addEventListener("pointerdown", onPointerDown);
   window.addEventListener("pointerup", onPointerUp);
+  window.addEventListener("pointerup", onPointerUpSound);
   window.addEventListener("click", onClick);
   sceneEl.addEventListener("scroll", onSceneScroll, { passive: true });
+  document.addEventListener("visibilitychange", function () {
+    if (!themeSong || sound.muted || !sound.started) return;
+    if (document.hidden) {
+      themeSong.pause();
+    } else {
+      startSong();
+    }
+  });
 
   if (!scenes.length) {
     sceneEl.textContent = "Le texte n'a pas pu être chargé.";
