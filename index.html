@@ -15,7 +15,7 @@
     <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="./css/style.css" />
   </head>
-  <body class="is-narrative">
+  <body class="is-choice">
     <a class="skip-link" href="#experience">Aller au texte</a>
 
     <div class="atmosphere" aria-hidden="true">
@@ -28,34 +28,84 @@
       </svg>
     </div>
 
-    <audio id="themeSong" src="./audio/her.m4a" loop preload="auto"></audio>
+    <audio id="themeSong" loop preload="auto"></audio>
     <button
       class="sound-toggle"
       id="soundToggle"
       type="button"
       aria-pressed="false"
       aria-label="Couper la musique"
+      hidden
     >
       <span class="sound-toggle__icon" aria-hidden="true"></span>
     </button>
 
     <div
       class="progress"
+      id="progress"
       role="progressbar"
       aria-label="Progression de la lecture"
       aria-valuemin="1"
       aria-valuemax="10"
       aria-valuenow="1"
+      hidden
     >
       <span class="progress__bar"></span>
     </div>
 
     <main id="experience">
+      <section class="song-choice" id="songChoice" aria-labelledby="songChoiceTitle">
+        <p class="song-choice__kicker" id="songChoiceTitle">
+          Choisis une chanson pour accompagner la lecture
+        </p>
+        <div class="song-choice__list">
+          <button
+            class="song-choice__option"
+            type="button"
+            data-song="./audio/her.m4a"
+            data-title="Her"
+          >
+            Her
+          </button>
+          <button
+            class="song-choice__option"
+            type="button"
+            data-song="./audio/if-the-world-was-ending.m4a?v=2"
+            data-title="If the World Was Ending"
+          >
+            If the World Was Ending
+          </button>
+          <button
+            class="song-choice__option"
+            type="button"
+            data-song="./audio/365.mp3"
+            data-title="365"
+          >
+            365
+          </button>
+        </div>
+        <div class="song-choice__confirm" id="songConfirm" hidden>
+          <p class="song-choice__listen">Un extrait est en cours.</p>
+          <p class="song-choice__ask">
+            Commencer avec <span id="songConfirmTitle"></span> ?
+          </p>
+          <div class="song-choice__actions">
+            <button class="song-choice__confirm-btn" id="songConfirmYes" type="button">
+              Oui, commencer
+            </button>
+            <button class="song-choice__back" id="songConfirmNo" type="button">
+              Revenir au choix
+            </button>
+          </div>
+        </div>
+      </section>
+
       <section
         class="stage"
         id="stage"
         tabindex="-1"
         aria-live="off"
+        hidden
       >
         <div class="scene" id="scene"></div>
         <p class="continue-hint" id="continueHint" hidden>

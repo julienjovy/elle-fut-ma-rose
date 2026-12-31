@@ -68,9 +68,122 @@ body {
   text-rendering: optimizeLegibility;
 }
 
+body.is-choice,
 body.is-narrative {
   overflow: hidden;
   height: 100dvh;
+}
+
+.song-choice {
+  min-height: 100dvh;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 2.4rem;
+  padding: var(--scene-pad);
+  text-align: center;
+}
+
+.song-choice__kicker {
+  margin: 0;
+  max-width: 18rem;
+  font-family: var(--serif);
+  font-size: clamp(1.2rem, 2.6vw, 1.5rem);
+  font-weight: 500;
+  font-style: italic;
+  line-height: 1.45;
+  color: var(--ink);
+}
+
+.song-choice__list {
+  display: grid;
+  gap: 1.15rem;
+}
+
+.song-choice__option {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: clamp(1.45rem, 3vw, 1.9rem);
+  font-weight: 500;
+  font-style: italic;
+  cursor: pointer;
+  padding: 0.2rem 0.4rem;
+  border-bottom: 1px solid transparent;
+}
+
+.song-choice__option:hover,
+.song-choice__option:focus-visible,
+.song-choice__option.is-previewing {
+  color: var(--rose);
+  border-bottom-color: var(--rose-soft);
+  outline: none;
+}
+
+.song-choice__confirm {
+  display: grid;
+  gap: 0.85rem;
+  justify-items: center;
+  max-width: 22rem;
+}
+
+.song-choice__listen,
+.song-choice__ask {
+  margin: 0;
+  font-family: var(--serif);
+  color: var(--ink);
+}
+
+.song-choice__listen {
+  font-size: 1.05rem;
+  font-style: italic;
+  color: var(--ink-soft);
+}
+
+.song-choice__ask {
+  font-size: clamp(1.2rem, 2.4vw, 1.45rem);
+}
+
+.song-choice__actions {
+  display: grid;
+  gap: 0.7rem;
+  justify-items: center;
+  margin-top: 0.4rem;
+}
+
+.song-choice__confirm-btn,
+.song-choice__back {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  padding: 0.25rem 0.2rem;
+}
+
+.song-choice__confirm-btn {
+  font-family: var(--serif);
+  font-size: 1.15rem;
+  font-style: italic;
+  color: var(--ink);
+  border-bottom: 1px solid var(--rose-soft);
+}
+
+.song-choice__back {
+  font-family: var(--sans);
+  font-size: 0.78rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.song-choice__confirm-btn:hover,
+.song-choice__confirm-btn:focus-visible,
+.song-choice__back:hover,
+.song-choice__back:focus-visible {
+  color: var(--rose);
+  outline: none;
 }
 
 body.is-poem {

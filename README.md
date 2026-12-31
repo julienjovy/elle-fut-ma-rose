@@ -14,7 +14,9 @@ elle-fut-ma-rose/
 ├── js/content.js           Textes des dix scènes
 ├── js/app.js               Narration, interactions, poème
 ├── fonts/                  Polices hébergées localement
-├── audio/her.m4a           Chanson en boucle
+├── audio/her.m4a           Première chanson
+├── audio/if-the-world-was-ending.m4a  Deuxième chanson, sans l’intro
+├── audio/365.mp3           Troisième chanson
 ├── favicon.svg
 ├── .nojekyll               Évite le traitement Jekyll sur GitHub Pages
 └── .github/workflows/pages.yml
@@ -78,13 +80,15 @@ La première publication peut prendre une ou deux minutes.
 
 ## Lecture
 
-- La première phrase apparaît au chargement.
+- Au chargement, le visiteur choisit d’abord une chanson.
+- Un premier clic lance un extrait. Une confirmation demande ensuite s’il faut commencer avec ce titre.
+- Ensuite, la première phrase apparaît.
 - Un clic, un tap, un défilement vers le bas, ou les touches Entrée / Espace / flèche bas font avancer la lecture.
 - Pendant l’apparition du texte, une première interaction termine l’animation sans changer de scène.
 - Après la dixième scène, le poème se lit au défilement naturel.
 - En fin de lecture, *Relire* permet de recommencer.
 - Si le système demande moins d’animations (`prefers-reduced-motion`), le texte s’affiche sans apparition progressive.
-- La chanson `audio/her.m4a` tourne en boucle pendant la navigation. Les navigateurs bloquent le son automatique : elle démarre à la première interaction. Un bouton discret en haut à droite permet de la couper.
+- Après confirmation, la chanson choisie tourne en boucle pendant la navigation. *If the World Was Ending* commence à la première note de piano. Un bouton discret en haut à droite permet de couper le son. *Relire* ramène au choix de chanson.
 
 ## Licence des polices
 

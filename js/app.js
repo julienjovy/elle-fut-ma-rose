@@ -9,14 +9,19 @@
   var poemEl = document.getElementById("poem");
   var closingEl = document.getElementById("closing");
   var restartBtn = document.getElementById("restartBtn");
-  var progressEl = document.querySelector(".progress");
+  var progressEl = document.getElementById("progress");
   var progressBar = document.querySelector(".progress__bar");
   var themeSong = document.getElementById("themeSong");
   var soundToggle = document.getElementById("soundToggle");
+  var songChoice = document.getElementById("songChoice");
+  var songConfirm = document.getElementById("songConfirm");
+  var songConfirmTitle = document.getElementById("songConfirmTitle");
+  var songConfirmYes = document.getElementById("songConfirmYes");
+  var songConfirmNo = document.getElementById("songConfirmNo");
 
   var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var state = {
-    phase: "narrative",
+    phase: "choice",
     index: 0,
     animating: false,
     waiting: false,
@@ -42,6 +47,10 @@
   var sound = {
     muted: false,
     started: false,
+    chosen: false,
+    previewing: false,
+    previewSrc: "",
+    previewTitle: "",
     targetVolume: 0.34,
     fadeTimer: null,
   };
@@ -329,17 +338,104 @@
       poemEndHandler = null;
     }
     clearTimer();
-    document.body.classList.remove("is-poem", "is-transitioning");
-    document.body.classList.add("is-narrative");
+    document.body.classList.remove("is-poem", "is-transitioning", "is-narrative");
+    document.body.classList.add("is-choice");
     poemEl.hidden = true;
     poemEl.classList.remove("is-revealed");
     closingEl.hidden = true;
     closingEl.classList.remove("is-visible");
-    stage.hidden = false;
+    stage.hidden = true;
+    progressEl.hidden = true;
+    if (soundToggle) soundToggle.hidden = true;
+    if (songChoice) songChoice.hidden = false;
     revealAllStanzasReset();
     window.scrollTo(0, 0);
-    state.phase = "narrative";
+    state.phase = "choice";
     state.poemReady = false;
+    stopPreview(true);
+    sound.chosen = false;
+    sound.started = false;
+  }
+
+  function setPreviewingOption(src) {
+    if (!songChoice) return;
+    var options = songChoice.querySelectorAll("[data-song]");
+    for (var i = 0; i < options.length; i += 1) {
+      options[i].classList.toggle(
+        "is-previewing",
+        options[i].getAttribute("data-song") === src
+      );
+    }
+  }
+
+  function stopPreview(resetAudio) {
+    sound.previewing = false;
+    sound.previewSrc = "";
+    sound.previewTitle = "";
+    setPreviewingOption("");
+    if (songConfirm) songConfirm.hidden = true;
+    if (!themeSong) return;
+    clearFade();
+    themeSong.pause();
+    themeSong.loop = true;
+    themeSong.volume = 0;
+    if (resetAudio) {
+      themeSong.removeAttribute("src");
+      themeSong.load();
+    }
+  }
+
+  function previewSong(songSrc, songTitle) {
+    if (!songSrc || !themeSong) return;
+    sound.previewing = true;
+    sound.previewSrc = songSrc;
+    sound.previewTitle = songTitle || "";
+    sound.muted = false;
+    sound.started = false;
+    themeSong.src = songSrc;
+    themeSong.loop = false;
+    themeSong.volume = 0;
+    setPreviewingOption(songSrc);
+    if (songConfirmTitle) songConfirmTitle.textContent = songTitle || "";
+    if (songConfirm) songConfirm.hidden = false;
+    var playAttempt = themeSong.play();
+    if (playAttempt && playAttempt.then) {
+      playAttempt
+        .then(function () {
+          fadeVolume(sound.targetVolume);
+        })
+        .catch(function () {
+          sound.previewing = false;
+        });
+    } else {
+      fadeVolume(sound.targetVolume);
+    }
+    if (songConfirmYes) songConfirmYes.focus({ preventScroll: true });
+  }
+
+  function beginExperience(songSrc) {
+    if (!songSrc || !themeSong) return;
+    sound.chosen = true;
+    sound.previewing = false;
+    sound.muted = false;
+    sound.started = false;
+    themeSong.src = songSrc;
+    themeSong.loop = true;
+    themeSong.currentTime = 0;
+    themeSong.volume = 0;
+    if (songConfirm) songConfirm.hidden = true;
+    setPreviewingOption("");
+    if (songChoice) songChoice.hidden = true;
+    stage.hidden = false;
+    progressEl.hidden = false;
+    if (soundToggle) {
+      soundToggle.hidden = false;
+      setSoundButton();
+    }
+    document.body.classList.remove("is-choice");
+    document.body.classList.add("is-narrative");
+    state.phase = "narrative";
+    startSong();
     showScene(0);
     stage.focus({ preventScroll: true });
   }
@@ -386,7 +482,7 @@
   }
 
   function startSong() {
-    if (!themeSong || sound.muted) return;
+    if (!themeSong || sound.muted || !sound.chosen) return;
     if (sound.started && !themeSong.paused && themeSong.volume >= sound.targetVolume - 0.01) {
       return;
     }
@@ -439,7 +535,7 @@
     if (key !== "Enter" && key !== " " && key !== "ArrowDown" && key !== "PageDown") {
       return;
     }
-    if (state.phase === "poem" || state.phase === "closing") return;
+    if (state.phase === "choice" || state.phase === "poem" || state.phase === "closing") return;
     event.preventDefault();
     handleAdvanceIntent();
   }
@@ -527,6 +623,42 @@
     setSoundButton();
   }
 
+  if (songChoice) {
+    songChoice.addEventListener("click", function (event) {
+      var button = event.target.closest("[data-song]");
+      if (!button) return;
+      previewSong(button.getAttribute("data-song"), button.getAttribute("data-title"));
+    });
+  }
+
+  if (songConfirmYes) {
+    songConfirmYes.addEventListener("click", function () {
+      if (!sound.previewSrc) return;
+      beginExperience(sound.previewSrc);
+    });
+  }
+
+  if (songConfirmNo) {
+    songConfirmNo.addEventListener("click", function () {
+      stopPreview(true);
+      var firstChoice = songChoice && songChoice.querySelector("[data-song]");
+      if (firstChoice) firstChoice.focus({ preventScroll: true });
+    });
+  }
+
+  if (themeSong) {
+    themeSong.addEventListener("timeupdate", function () {
+      if (!sound.previewing || themeSong.currentTime < 18) return;
+      themeSong.currentTime = 0;
+      themeSong.play();
+    });
+    themeSong.addEventListener("ended", function () {
+      if (!sound.previewing) return;
+      themeSong.currentTime = 0;
+      themeSong.play();
+    });
+  }
+
   if (themeSong) {
     themeSong.volume = 0;
     themeSong.loop = true;
@@ -553,6 +685,8 @@
     return;
   }
 
-  stage.focus({ preventScroll: true });
-  showScene(0);
+  if (songChoice) {
+    var firstChoice = songChoice.querySelector("[data-song]");
+    if (firstChoice) firstChoice.focus({ preventScroll: true });
+  }
 })();
