@@ -649,6 +649,35 @@ main {
   animation: rise-in 1.5s var(--ease) 0.25s forwards;
 }
 
+.closing__quote {
+  margin: 0;
+  max-width: 28rem;
+  opacity: 0;
+}
+
+.closing__quote p {
+  margin: 0;
+  font-size: clamp(1.12rem, 2.2vw, 1.38rem);
+  font-style: italic;
+  font-weight: 500;
+  line-height: 1.55;
+  color: var(--ink);
+}
+
+.closing__quote footer {
+  margin-top: 0.7rem;
+  font-family: var(--sans);
+  font-size: 0.74rem;
+  font-style: normal;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.closing.is-visible .closing__quote {
+  animation: rise-in 1.4s var(--ease) 0.55s forwards;
+}
+
 .closing__restart {
   appearance: none;
   border: 0;
@@ -665,7 +694,7 @@ main {
 }
 
 .closing.is-visible .closing__restart {
-  animation: rise-in 1.2s var(--ease) 0.7s forwards;
+  animation: rise-in 1.2s var(--ease) 1s forwards;
 }
 
 .closing__restart:hover,
@@ -777,6 +806,7 @@ main {
   .poem__title,
   .poem__rose,
   .closing__line,
+  .closing__quote,
   .closing__restart,
   .closing__rose {
     opacity: 1;
